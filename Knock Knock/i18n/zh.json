@@ -1,0 +1,23 @@
+﻿{
+  "config.enabled.name": "启用模组功能",
+  "config.enabled.description": "是否开启非营业时间敲门入内功能。",
+  "config.max_time.name": "最晚敲门时间",
+  "config.max_time.description": "允许敲门进入的最晚时间（例如 2200 代表晚上 10:00 之后不再允许敲门）。",
+
+  "knock_knock.empty": "里面好像没有人在。",
+  "knock_knock.sleeping": "里面的人好像都在睡觉。",
+
+  "knock_knock.welcome.default": "是{{playername}}啊，进来吧。|哦，{{playername}}，快进来。",
+
+  "knock_knock.welcome.sunny_morning": "早上好啊{{playername}}，今天天气真不错！快进来。|这么好的阳光，我就知道你会来，进来吧。",
+  "knock_knock.welcome.rainy_morning": "下雨天真不想起床……既然是你，那就进来吧。|下雨天你也这么早？快进来擦擦雨水。",
+
+  "knock_knock.welcome.sunny_afternoon": "下午好{{playername}}，进来坐坐吧。|外面挺暖和的吧？进来喝杯茶。",
+  "knock_knock.welcome.rainy_afternoon": "下雨天待在家里最舒服了，你也进来歇歇吧。|听这雨声……进来坐坐吧。",
+
+  "knock_knock.welcome.sunny_evening": "傍晚好{{playername}}，进来坐坐吧。|这么好的傍晚，我就知道你会来，进来吧。",
+  "knock_knock.welcome.rainy_evening": "下雨的傍晚真不想出门……既然是你，那就进来吧。|下雨的傍晚你也这么早？快进来擦擦雨水。",
+
+  "knock_knock.welcome.sunny_night": "这么晚了还在外面散步？进来坐坐吧。|夜色真美啊{{playername}}，不过先进来再说。",
+  "knock_knock.welcome.rainy_night": "下着雨你还在外面？快进来别感冒了！|这么晚又下着雨，快进来烤烤火。"
+}

@@ -1,0 +1,23 @@
+{
+  "config.enabled.name": "Enable Mod",
+  "config.enabled.description": "Whether to enable knocking on doors outside business hours.",
+  "config.max_time.name": "Latest Knock Time",
+  "config.max_time.description": "The latest time you can knock to enter (e.g., 2200 means no knocking allowed after 10:00 PM).",
+
+  "knock_knock.empty": "There doesn't seem to be anyone inside.",
+  "knock_knock.sleeping": "Everyone inside seems to be asleep.",
+
+  "knock_knock.welcome.default": "Oh, {{playername}}, come on in.|Hey {{playername}}, come in.",
+
+  "knock_knock.welcome.sunny_morning": "Good morning {{playername}}, beautiful day isn't it! Come on in.|Such nice sunshine, I knew you'd come by. Come in.",
+  "knock_knock.welcome.rainy_morning": "Rainy days make it hard to get out of bed... but since it's you, come in.|Out and about in the rain this early? Come in and dry off.",
+
+  "knock_knock.welcome.sunny_afternoon": "Good afternoon {{playername}}, come on in and stay a while.|Nice and warm outside, huh? Come in for some tea.",
+  "knock_knock.welcome.rainy_afternoon": "Staying indoors is the best on a rainy day, come take a break inside.|Listen to that rain... come on in and sit a spell.",
+
+  "knock_knock.welcome.sunny_evening": "Good evening {{playername}}, come on in.|Such a lovely evening, I had a feeling you'd stop by. Come in.",
+  "knock_knock.welcome.rainy_evening": "A rainy evening... since it's you, come on in.|Out in the rain this evening? Come in and dry off.",
+
+  "knock_knock.welcome.sunny_night": "Out for a walk this late? Come on in.|Beautiful night, {{playername}}, but come inside first.",
+  "knock_knock.welcome.rainy_night": "Out in the rain this late? Come in before you catch a cold!|Raining and this late? Come warm up by the fire."
+}
