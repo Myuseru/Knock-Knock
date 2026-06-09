@@ -69,12 +69,18 @@ namespace KnockKnock
             if (!Config.Enabled) return;
             if (!e.Button.IsActionButton()) return;
 
+            if (Game1.player.HasTownKey) return;
+
             if (Game1.dialogueUp || Game1.activeClickableMenu != null) return;
 
             GameLocation currentLoc = Game1.currentLocation;
+            if (currentLoc == null) return;
+
+            if (IsBlacklistedMap(currentLoc.Name)) return;
 
             if (TryGetTargetWarp(currentLoc, e, out string targetMap, out Vector2 exactDoorTile))
             {
+                if (IsBlacklistedMap(targetMap)) return;
                 if (!IsOutsideBusinessHours(targetMap)) return;
 
                 if (AwaitingEntryLocation == targetMap && currentLoc.Name == AwaitingEntryExteriorMap)
@@ -88,18 +94,14 @@ namespace KnockKnock
                     return;
                 }
 
-                Helper.Input.Suppress(e.Button);
-
                 GameLocation targetLoc = Game1.getLocationFromName(targetMap);
                 if (targetLoc == null || targetLoc.IsOutdoors) return;
 
                 var villagers = targetLoc.characters.Where(c => c.IsVillager).ToList();
 
-                if (villagers.Count == 0)
-                {
-                    Game1.drawObjectDialogue(Helper.Translation.Get("knock_knock.empty"));
-                    return;
-                }
+                if (villagers.Count == 0) return;
+
+                Helper.Input.Suppress(e.Button);
 
                 int currentTime = Game1.timeOfDay;
                 var awakeVillagers = villagers.Where(v => !IsNpcSleeping(v, currentTime)).ToList();
@@ -112,11 +114,12 @@ namespace KnockKnock
 
                 NPC speaker = awakeVillagers[Game1.random.Next(awakeVillagers.Count)];
 
-                string welcomeMsg = GetContextualWelcome(currentTime, Game1.player.Name);
+                string welcomeMsg = Helper.Translation.Get("knock_knock.welcome", new { playername = Game1.player.Name })
+                                    .ToString().Replace("\n", "").Replace("\r", "").Replace("^", "").Trim();
 
-                RestorationStack = speaker.CurrentDialogue;
+                RestorationStack = new Stack<Dialogue>(speaker.CurrentDialogue.Reverse());
+                speaker.CurrentDialogue.Clear();
                 RestorationNPC = speaker;
-                speaker.CurrentDialogue = new Stack<Dialogue>();
 
                 speaker.CurrentDialogue.Push(new Dialogue(speaker, null, welcomeMsg));
                 Game1.drawDialogue(speaker);
@@ -127,36 +130,16 @@ namespace KnockKnock
             }
         }
 
-        private string GetContextualWelcome(int currentTime, string playerName)
+        private bool IsBlacklistedMap(string mapName)
         {
-            bool isBadWeather = Game1.isRaining || Game1.isSnowing || Game1.isLightning;
-            string timePeriod;
-
-            if (currentTime >= 600 && currentTime < 1200)
-                timePeriod = "morning";
-            else if (currentTime >= 1200 && currentTime < 1700)
-                timePeriod = "afternoon";
-            else if (currentTime >= 2200)
-                timePeriod = "night";
-            else
-                timePeriod = "evening";
-
-            string weatherStr = isBadWeather ? "rainy" : "sunny";
-            string translationKey = $"knock_knock.welcome.{weatherStr}_{timePeriod}";
-
-            string rawText = Helper.Translation.Get(translationKey, new { playername = playerName }).ToString();
-
-            if (rawText.StartsWith("[") && rawText.EndsWith("]"))
-            {
-                rawText = Helper.Translation.Get("knock_knock.welcome.default", new { playername = playerName }).ToString();
-            }
-
-            string[] messages = rawText.Split(new[] { '|' }, StringSplitOptions.RemoveEmptyEntries);
-
-            string finalMsg = messages[Game1.random.Next(messages.Length)]
-                              .Replace("\n", "").Replace("\r", "").Replace("^", "").Trim();
-
-            return finalMsg;
+            if (string.IsNullOrEmpty(mapName)) return true;
+            string lower = mapName.ToLower();
+            return lower.Contains("farm")
+                || lower.Contains("cave")
+                || lower.Contains("greenhouse")
+                || lower.Contains("cellar")
+                || lower.Contains("underground")
+                || lower.Contains("mine");
         }
 
         private bool IsNpcSleeping(NPC npc, int currentTime)
@@ -187,7 +170,14 @@ namespace KnockKnock
         {
             if (RestorationNPC != null && Game1.activeClickableMenu == null && !Game1.dialogueUp)
             {
-                RestorationNPC.CurrentDialogue = RestorationStack;
+                RestorationNPC.CurrentDialogue.Clear();
+                if (RestorationStack != null)
+                {
+                    foreach (var d in RestorationStack)
+                    {
+                        RestorationNPC.CurrentDialogue.Push(d);
+                    }
+                }
                 RestorationNPC = null;
                 RestorationStack = null;
             }
@@ -265,6 +255,11 @@ namespace KnockKnock
                 case "AnimalShop": closeTime = 1600; break;
                 case "Blacksmith": closeTime = 1600; break;
                 case "Hospital": closeTime = 1500; break;
+                case "ArchaeologyHouse": closeTime = 1800; openTime = 800; break;
+                case "Saloon": closeTime = 2400; openTime = 1200; break;
+                case "ManorHouse": closeTime = 2200; openTime = 830; break;
+                case "WizardHouse": closeTime = 2300; openTime = 600; break;
+                case "AdventureGuild": closeTime = 2200; openTime = 1400; break;
             }
 
             return time < openTime || time >= closeTime;
