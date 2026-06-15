@@ -1,7 +1,7 @@
 {
   "Name": "Knock Knock",
   "Author": "kokin",
-  "Version": "1.0.1",
+  "Version": "1.0.2",
   "Description": "Allows knocking on doors to enter buildings outside business hours if someone is awake inside.",
   "UniqueID": "kokin.KnockKnock",
   "EntryDll": "KnockKnock.dll",

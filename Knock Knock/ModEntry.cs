@@ -5,7 +5,6 @@ using Microsoft.Xna.Framework;
 using StardewModdingAPI;
 using StardewModdingAPI.Events;
 using StardewValley;
-using StardewValley.Menus;
 
 namespace KnockKnock
 {
@@ -19,6 +18,7 @@ namespace KnockKnock
 
         private bool HadTownKey = false;
         private bool TownKeyFaked = false;
+
 
         private NPC RestorationNPC = null;
         private Stack<Dialogue> RestorationStack = null;
@@ -69,6 +69,7 @@ namespace KnockKnock
             if (!Config.Enabled) return;
             if (!e.Button.IsActionButton()) return;
 
+
             if (Game1.player.HasTownKey) return;
 
             if (Game1.dialogueUp || Game1.activeClickableMenu != null) return;
@@ -76,11 +77,14 @@ namespace KnockKnock
             GameLocation currentLoc = Game1.currentLocation;
             if (currentLoc == null) return;
 
+
             if (IsBlacklistedMap(currentLoc.Name)) return;
 
             if (TryGetTargetWarp(currentLoc, e, out string targetMap, out Vector2 exactDoorTile))
             {
                 if (IsBlacklistedMap(targetMap)) return;
+
+
                 if (!IsOutsideBusinessHours(targetMap)) return;
 
                 if (AwaitingEntryLocation == targetMap && currentLoc.Name == AwaitingEntryExteriorMap)
@@ -98,8 +102,8 @@ namespace KnockKnock
                 if (targetLoc == null || targetLoc.IsOutdoors) return;
 
                 var villagers = targetLoc.characters.Where(c => c.IsVillager).ToList();
-
                 if (villagers.Count == 0) return;
+
 
                 Helper.Input.Suppress(e.Button);
 
@@ -242,18 +246,36 @@ namespace KnockKnock
             return false;
         }
 
+
         private bool IsOutsideBusinessHours(string locationName)
         {
             int time = Game1.timeOfDay;
             int openTime = 900;
             int closeTime = 2000;
 
+            bool isClosedToday = false;
+            string dayOfWeek = Game1.shortDayNameFromDayOfSeason(Game1.dayOfMonth); 
+
             switch (locationName)
             {
-                case "SeedShop": closeTime = 1800; break;
+                case "SeedShop":
+                    closeTime = 1800;
+
+                    if (dayOfWeek == "Wed" && !Game1.MasterPlayer.hasCompletedCommunityCenter() && !Game1.MasterPlayer.eventsSeen.Contains("191393"))
+                    {
+                        isClosedToday = true;
+                    }
+                    break;
                 case "ScienceHouse": closeTime = 1700; break;
                 case "AnimalShop": closeTime = 1600; break;
-                case "Blacksmith": closeTime = 1600; break;
+                case "Blacksmith":
+                    closeTime = 1600;
+
+                    if (dayOfWeek == "Fri" && Game1.MasterPlayer.hasCompletedCommunityCenter())
+                    {
+                        isClosedToday = true;
+                    }
+                    break;
                 case "Hospital": closeTime = 1500; break;
                 case "ArchaeologyHouse": closeTime = 1800; openTime = 800; break;
                 case "Saloon": closeTime = 2400; openTime = 1200; break;
@@ -261,6 +283,10 @@ namespace KnockKnock
                 case "WizardHouse": closeTime = 2300; openTime = 600; break;
                 case "AdventureGuild": closeTime = 2200; openTime = 1400; break;
             }
+
+
+            if (isClosedToday) return true;
+
 
             return time < openTime || time >= closeTime;
         }

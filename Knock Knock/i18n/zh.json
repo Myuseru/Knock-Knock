@@ -7,6 +7,7 @@
   "knock_knock.empty": "里面好像没有人在。",
   "knock_knock.sleeping": "里面的人好像都在睡觉。",
 
+  "knock_knock.welcome": "是{{playername}}啊，进来吧。|哦，{{playername}}，快进来。",
   "knock_knock.welcome.default": "是{{playername}}啊，进来吧。|哦，{{playername}}，快进来。",
 
   "knock_knock.welcome.sunny_morning": "早上好啊{{playername}}，今天天气真不错！快进来。|这么好的阳光，我就知道你会来，进来吧。",
