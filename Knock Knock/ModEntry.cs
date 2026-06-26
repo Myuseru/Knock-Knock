@@ -5,6 +5,7 @@ using Microsoft.Xna.Framework;
 using StardewModdingAPI;
 using StardewModdingAPI.Events;
 using StardewValley;
+using StardewValley.Menus;
 
 namespace KnockKnock
 {
@@ -18,7 +19,6 @@ namespace KnockKnock
 
         private bool HadTownKey = false;
         private bool TownKeyFaked = false;
-
 
         private NPC RestorationNPC = null;
         private Stack<Dialogue> RestorationStack = null;
@@ -69,7 +69,6 @@ namespace KnockKnock
             if (!Config.Enabled) return;
             if (!e.Button.IsActionButton()) return;
 
-
             if (Game1.player.HasTownKey) return;
 
             if (Game1.dialogueUp || Game1.activeClickableMenu != null) return;
@@ -77,13 +76,13 @@ namespace KnockKnock
             GameLocation currentLoc = Game1.currentLocation;
             if (currentLoc == null) return;
 
-
             if (IsBlacklistedMap(currentLoc.Name)) return;
 
             if (TryGetTargetWarp(currentLoc, e, out string targetMap, out Vector2 exactDoorTile))
             {
-                if (IsBlacklistedMap(targetMap)) return;
+                targetMap = FixLocationNameAlias(targetMap);
 
+                if (IsBlacklistedMap(targetMap)) return;
 
                 if (!IsOutsideBusinessHours(targetMap)) return;
 
@@ -104,7 +103,6 @@ namespace KnockKnock
                 var villagers = targetLoc.characters.Where(c => c.IsVillager).ToList();
                 if (villagers.Count == 0) return;
 
-
                 Helper.Input.Suppress(e.Button);
 
                 int currentTime = Game1.timeOfDay;
@@ -118,8 +116,22 @@ namespace KnockKnock
 
                 NPC speaker = awakeVillagers[Game1.random.Next(awakeVillagers.Count)];
 
-                string welcomeMsg = Helper.Translation.Get("knock_knock.welcome", new { playername = Game1.player.Name })
-                                    .ToString().Replace("\n", "").Replace("\r", "").Replace("^", "").Trim();
+                string weather = (Game1.isRaining || Game1.isSnowing || Game1.isLightning) ? "rainy" : "sunny";
+                string timePhase = "morning";
+                if (currentTime >= 2000) timePhase = "night";
+                else if (currentTime >= 1800) timePhase = "evening";
+                else if (currentTime >= 1200) timePhase = "afternoon";
+
+                string dynamicKey = $"knock_knock.welcome.{weather}_{timePhase}";
+                Translation trans = Helper.Translation.Get(dynamicKey, new { playername = Game1.player.Name });
+                if (!trans.HasValue())
+                {
+                    trans = Helper.Translation.Get("knock_knock.welcome", new { playername = Game1.player.Name });
+                }
+                string rawWelcomeMsg = trans.ToString();
+                string[] msgOptions = rawWelcomeMsg.Split(new[] { '|' }, StringSplitOptions.RemoveEmptyEntries);
+                string selectedMsg = msgOptions[Game1.random.Next(msgOptions.Length)];
+                string welcomeMsg = selectedMsg.Replace("\n", "").Replace("\r", "").Replace("^", "").Trim();
 
                 RestorationStack = new Stack<Dialogue>(speaker.CurrentDialogue.Reverse());
                 speaker.CurrentDialogue.Clear();
@@ -132,6 +144,26 @@ namespace KnockKnock
                 AwaitingEntryExteriorMap = currentLoc.Name;
                 AwaitingEntryTile = exactDoorTile;
             }
+        }
+
+        private string FixLocationNameAlias(string name)
+        {
+            if (string.IsNullOrEmpty(name))
+                return name;
+
+            if (name.Equals("Trailer", StringComparison.OrdinalIgnoreCase))
+            {
+                if (Game1.getLocationFromName("Trailer_Big") != null)
+                    return "Trailer_Big";
+            }
+            if (name.Equals("2 River Road", StringComparison.OrdinalIgnoreCase))
+            {
+                if (Game1.getLocationFromName("Trailer_Big") != null)
+                    return "Trailer_Big";
+                return "Trailer";
+            }
+
+            return name;
         }
 
         private bool IsBlacklistedMap(string mapName)
@@ -246,7 +278,6 @@ namespace KnockKnock
             return false;
         }
 
-
         private bool IsOutsideBusinessHours(string locationName)
         {
             int time = Game1.timeOfDay;
@@ -254,13 +285,12 @@ namespace KnockKnock
             int closeTime = 2000;
 
             bool isClosedToday = false;
-            string dayOfWeek = Game1.shortDayNameFromDayOfSeason(Game1.dayOfMonth); 
+            string dayOfWeek = Game1.shortDayNameFromDayOfSeason(Game1.dayOfMonth);
 
             switch (locationName)
             {
                 case "SeedShop":
                     closeTime = 1800;
-
                     if (dayOfWeek == "Wed" && !Game1.MasterPlayer.hasCompletedCommunityCenter() && !Game1.MasterPlayer.eventsSeen.Contains("191393"))
                     {
                         isClosedToday = true;
@@ -270,7 +300,6 @@ namespace KnockKnock
                 case "AnimalShop": closeTime = 1600; break;
                 case "Blacksmith":
                     closeTime = 1600;
-
                     if (dayOfWeek == "Fri" && Game1.MasterPlayer.hasCompletedCommunityCenter())
                     {
                         isClosedToday = true;
@@ -284,9 +313,7 @@ namespace KnockKnock
                 case "AdventureGuild": closeTime = 2200; openTime = 1400; break;
             }
 
-
             if (isClosedToday) return true;
-
 
             return time < openTime || time >= closeTime;
         }
